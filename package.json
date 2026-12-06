@@ -1,12 +1,56 @@
 {
   "name": "notch-lite",
   "version": "1.0.0",
-  "description": "Lightweight Dynamic Island-style Windows notch with Spotify/Media, configurable Pomodoro, snoozeable To-Do reminders, and ultra-low tweakable trigger sensitivity.",
+  "description": "Lightweight Dynamic Island-style Windows notch with Spotify/Brave/Stremio media, configurable Pomodoro, snoozeable To-Do reminders, and ultra-low tweakable trigger sensitivity.",
+  "author": "Clancy De Silva",
   "main": "src/main.js",
   "scripts": {
-    "start": "node scripts/launch.js"
+    "start": "node scripts/launch.js",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.clancydesilva.notchlite",
+    "productName": "NotchLite",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "!src/*.ps1",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "src/media-bridge.ps1",
+        "to": "media-bridge.ps1"
+      },
+      {
+        "from": "src/strip-frame.ps1",
+        "to": "strip-frame.ps1"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   },
   "devDependencies": {
-    "electron": "^35.0.0"
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
   }
 }

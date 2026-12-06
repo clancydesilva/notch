@@ -109,6 +109,7 @@
   const setOffsetNum = document.getElementById('set-offset-num');
   const setBuffer = document.getElementById('set-buffer');
   const setBufferNum = document.getElementById('set-buffer-num');
+  const setStartup = document.getElementById('set-startup');
   const setPreview = document.getElementById('set-preview');
   const setFullscreen = document.getElementById('set-fullscreen');
   const setTodoSound = document.getElementById('set-todo-sound');
@@ -673,6 +674,7 @@
     setBuffer.value = buf;
     setBufferNum.value = buf;
 
+    setStartup.checked = settings.launchAtStartup !== false;
     setPreview.checked = !!settings.showTriggerPreview;
     setFullscreen.checked = !!settings.hideInFullscreen;
     setTodoSound.checked = !!settings.todoSoundEnabled;
@@ -728,6 +730,10 @@
     bindRangePair(setDwell, setDwellNum, 'hoverDelayMs', 0, 1500);
     bindRangePair(setOffset, setOffsetNum, 'triggerOffsetX', -500, 500);
     bindRangePair(setBuffer, setBufferNum, 'closeBufferPx', 0, 30);
+
+    setStartup.addEventListener('change', async () => {
+      settings = await api.saveSettings({ launchAtStartup: setStartup.checked });
+    });
 
     setPreview.addEventListener('change', async () => {
       settings = await api.saveSettings({ showTriggerPreview: setPreview.checked });

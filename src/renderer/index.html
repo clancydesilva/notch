@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://*.mzstatic.com; style-src 'self' 'unsafe-inline'; script-src 'self';" />
   <title></title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -273,6 +274,10 @@
             </div>
 
             <div class="cfg-toggles">
+              <label class="toggle-row">
+                <span>Launch at Windows startup</span>
+                <input id="set-startup" type="checkbox" />
+              </label>
               <label class="toggle-row">
                 <span>Show Trigger Preview (cyan)</span>
                 <input id="set-preview" type="checkbox" />

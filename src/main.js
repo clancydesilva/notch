@@ -33,6 +33,7 @@ const DEFAULT_SETTINGS = {
   showTriggerPreview: false,
   hotkey: 'Alt+Space',
   hideInFullscreen: true,
+  launchAtStartup: true,
   // Pomodoro
   pomoFocusMin: 25,
   pomoShortBreakMin: 5,
@@ -72,6 +73,24 @@ let collapseAnimTimer = null;
 let isClosingAnim = false;
 const artworkCache = new Map();
 const MAX_ARTWORK_CACHE = 100;
+
+function getScriptPath(fileName) {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, fileName)
+    : path.join(__dirname, fileName);
+}
+
+function applyStartupSetting() {
+  if (!app.isPackaged) return;
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: !!settings.launchAtStartup,
+      path: process.execPath
+    });
+  } catch (e) {
+    console.error('Failed to update Windows startup setting:', e);
+  }
+}
 
 function getSettingsPath() {
   return path.join(app.getPath('userData'), 'settings.json');
@@ -334,7 +353,7 @@ function startCursorWatcher() {
 }
 
 function startMediaBridge() {
-  const scriptPath = path.join(__dirname, 'media-bridge.ps1');
+  const scriptPath = getScriptPath('media-bridge.ps1');
   mediaCmdFile = path.join(os.tmpdir(), `notch-lite-cmd-${process.pid}.txt`);
   try { if (fs.existsSync(mediaCmdFile)) fs.unlinkSync(mediaCmdFile); } catch {}
 
@@ -414,6 +433,19 @@ function createTrayIcon() {
           mainWindow.webContents.send('notch:open-tab', 'settings');
         }
       },
+      {
+        label: 'Launch at Windows Startup',
+        type: 'checkbox',
+        checked: !!settings.launchAtStartup,
+        click: (menuItem) => {
+          settings.launchAtStartup = !!menuItem.checked;
+          saveSettingsToDisk();
+          applyStartupSetting();
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('settings:update', settings);
+          }
+        }
+      },
       { type: 'separator' },
       {
         label: 'Quit NotchLite',
@@ -436,7 +468,7 @@ function stripWin32WindowFrame(win) {
   try {
     const buf = win.getNativeWindowHandle();
     const hwnd = buf.length >= 8 ? buf.readBigInt64LE(0).toString() : buf.readInt32LE(0).toString();
-    const scriptPath = path.join(__dirname, 'strip-frame.ps1');
+    const scriptPath = getScriptPath('strip-frame.ps1');
     const child = spawn('powershell.exe', [
       '-NoProfile',
       '-ExecutionPolicy', 'Bypass',
@@ -563,6 +595,7 @@ ipcMain.handle('settings:save', (_e, partial) => {
   const prevW = settings.triggerWidth;
   const prevH = settings.triggerHeight;
   const prevHotkey = settings.hotkey;
+  const prevStartup = settings.launchAtStartup;
   settings = { ...settings, ...partial };
   saveSettingsToDisk();
   if (settings.triggerOffsetX !== prevOffset || settings.triggerWidth !== prevW || settings.triggerHeight !== prevH) {
@@ -570,6 +603,9 @@ ipcMain.handle('settings:save', (_e, partial) => {
   }
   if (settings.hotkey !== prevHotkey) {
     registerGlobalHotkey();
+  }
+  if (settings.launchAtStartup !== prevStartup) {
+    applyStartupSetting();
   }
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('settings:update', settings);
@@ -626,6 +662,7 @@ ipcMain.on('app:quit', () => {
 app.whenReady().then(() => {
   if (!gotLock) return;
   loadPersistedData();
+  applyStartupSetting();
   createWindow();
   createTrayIcon();
   registerGlobalHotkey();
