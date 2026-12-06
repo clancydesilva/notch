@@ -1,0 +1,12 @@
+{
+  "name": "notch-lite",
+  "version": "1.0.0",
+  "description": "Lightweight Dynamic Island-style Windows notch with Spotify/Media, configurable Pomodoro, snoozeable To-Do reminders, and ultra-low tweakable trigger sensitivity.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node scripts/launch.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
