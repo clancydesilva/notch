@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS = {
   triggerOffsetX: 0,       // horizontal offset from top-center (-500..500)
   hoverDelayMs: 180,       // dwell ms before opening (0..1500)
   closeBufferPx: 5,        // extra px around expanded border before immediate collapse
+  glassOpacity: 88,        // expanded liquid glass darkness/opacity (30..100%)
   showTriggerPreview: false,
   hotkey: 'Alt+Space',
   hideInFullscreen: true,
@@ -47,6 +48,9 @@ const DEFAULT_SETTINGS = {
 
 const EXPANDED_WIDTH = 432;
 const EXPANDED_HEIGHT = 184;
+// Extra transparent headroom around the expanded card so bouncy spring overshoot never clips
+const EXPANDED_WIN_W = 464;
+const EXPANDED_WIN_H = 208;
 
 let mainWindow = null;
 let tray = null;
@@ -146,8 +150,8 @@ function saveTodosToDisk() {
 function getAnchorCenterX() {
   const display = screen.getPrimaryDisplay();
   const centerX = display.bounds.x + Math.round(display.bounds.width / 2) + (settings.triggerOffsetX || 0);
-  const minX = display.bounds.x + Math.round(EXPANDED_WIDTH / 2);
-  const maxX = display.bounds.x + display.bounds.width - Math.round(EXPANDED_WIDTH / 2);
+  const minX = display.bounds.x + Math.round(EXPANDED_WIN_W / 2);
+  const maxX = display.bounds.x + display.bounds.width - Math.round(EXPANDED_WIN_W / 2);
   return Math.max(minX, Math.min(maxX, centerX));
 }
 
@@ -166,8 +170,8 @@ function positionWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const display = screen.getPrimaryDisplay();
   const centerX = getAnchorCenterX();
-  const w = isExpanded ? EXPANDED_WIDTH : Math.max(1, Math.round(settings.triggerWidth || 65));
-  const h = isExpanded ? EXPANDED_HEIGHT : Math.max(1, Math.round(settings.triggerHeight || 5));
+  const w = isExpanded ? EXPANDED_WIN_W : Math.max(1, Math.round(settings.triggerWidth || 65));
+  const h = isExpanded ? EXPANDED_WIN_H : Math.max(1, Math.round(settings.triggerHeight || 5));
   const x = Math.round(centerX - w / 2);
   const y = display.bounds.y;
   mainWindow.setBounds({ x, y, width: w, height: h });
@@ -252,7 +256,7 @@ function setNotchExpanded(expanded, reason = 'auto') {
           mainWindow.setOpacity(1);
         }
       }, 28);
-    }, 150);
+    }, 180);
   }
 }
 

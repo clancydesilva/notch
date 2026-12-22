@@ -69,7 +69,7 @@
   const iconPause = document.getElementById('icon-pause');
 
   // Pomodoro DOM
-  const pomoModeBtns = document.querySelectorAll('.mode-pill');
+  const pomoModeBtns = document.querySelectorAll('.mode-pill[data-mode]');
   const pomoConfigToggle = document.getElementById('pomo-config-toggle');
   const pomoMainView = document.getElementById('pomo-main-view');
   const pomoConfigView = document.getElementById('pomo-config-view');
@@ -109,6 +109,8 @@
   const setOffsetNum = document.getElementById('set-offset-num');
   const setBuffer = document.getElementById('set-buffer');
   const setBufferNum = document.getElementById('set-buffer-num');
+  const setOpacity = document.getElementById('set-opacity');
+  const setOpacityNum = document.getElementById('set-opacity-num');
   const setStartup = document.getElementById('set-startup');
   const setPreview = document.getElementById('set-preview');
   const setFullscreen = document.getElementById('set-fullscreen');
@@ -407,6 +409,7 @@
     const showingCfg = !pomoConfigView.classList.contains('hidden');
     pomoConfigView.classList.toggle('hidden', showingCfg);
     pomoMainView.classList.toggle('hidden', !showingCfg);
+    pomoConfigToggle.classList.toggle('active', !showingCfg);
     pomoConfigToggle.textContent = showingCfg ? 'Config' : 'Done';
   });
 
@@ -580,7 +583,7 @@
       reminderCustomRow.classList.add('hidden');
       shell.classList.remove('has-alert');
       api.setAlertActive(false);
-    }, 150);
+    }, 170);
   }
 
   async function snoozeActiveReminder(minutes) {
@@ -659,6 +662,11 @@
   }, 20000);
 
   // Sensitivity & Settings
+  function applyGlassOpacity() {
+    const pct = Math.max(30, Math.min(100, settings.glassOpacity ?? 88));
+    document.documentElement.style.setProperty('--glass-opacity', (pct / 100).toFixed(2));
+  }
+
   function syncSettingsUI() {
     segBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === settings.activationMode));
 
@@ -673,6 +681,10 @@
     const buf = settings.closeBufferPx ?? 5;
     setBuffer.value = buf;
     setBufferNum.value = buf;
+    const op = settings.glassOpacity ?? 88;
+    setOpacity.value = op;
+    setOpacityNum.value = op;
+    applyGlassOpacity();
 
     setStartup.checked = settings.launchAtStartup !== false;
     setPreview.checked = !!settings.showTriggerPreview;
@@ -697,6 +709,7 @@
       rangeEl.value = clamped;
       numEl.value = clamped;
       settings = await api.saveSettings({ [key]: clamped });
+      applyGlassOpacity();
       updateTriggerPreview();
     };
     rangeEl.addEventListener('input', () => commit(rangeEl.value));
@@ -730,6 +743,7 @@
     bindRangePair(setDwell, setDwellNum, 'hoverDelayMs', 0, 1500);
     bindRangePair(setOffset, setOffsetNum, 'triggerOffsetX', -500, 500);
     bindRangePair(setBuffer, setBufferNum, 'closeBufferPx', 0, 30);
+    bindRangePair(setOpacity, setOpacityNum, 'glassOpacity', 30, 100);
 
     setStartup.addEventListener('change', async () => {
       settings = await api.saveSettings({ launchAtStartup: setStartup.checked });

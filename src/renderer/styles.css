@@ -1,10 +1,11 @@
 :root {
-  --bg: #09090b;
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-hover: rgba(255, 255, 255, 0.11);
-  --border: rgba(255, 255, 255, 0.11);
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
+  --glass-opacity: 0.88;
+  --bg: rgba(4, 4, 7, var(--glass-opacity));
+  --surface: rgba(255, 255, 255, 0.075);
+  --surface-hover: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.18);
+  --text: #f8fafc;
+  --muted: rgba(212, 212, 220, 0.65);
   --accent: #22c55e;
   --accent-blue: #38bdf8;
   --accent-amber: #f59e0b;
@@ -105,28 +106,55 @@ body.fullscreen-hidden {
   display: none;
 }
 
-/* EXPANDED STATE: FIXED UNIFORM SIZE ALWAYS, SMOOTH SPRING POP-IN / POP-OUT */
+/* EXPANDED STATE: BORDERLESS DARK OBSIDIAN LIQUID GLASS + SILKY FLUID OPEN / CLOSE */
 .notch-shell.expanded {
-  width: 100%;
-  height: 100%;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-top: none;
-  border-radius: 0 0 20px 20px;
+  width: 432px;
+  height: 184px;
+  background:
+    linear-gradient(
+      168deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.015) 34%,
+      rgba(0, 0, 0, 0.14) 70%,
+      rgba(255, 255, 255, 0.03) 100%
+    ),
+    var(--bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: none;
+  border-radius: 0 0 22px 22px;
   box-shadow: none;
   transform-origin: top center;
-  animation: notchPopIn 0.24s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+  animation: notchPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle curved specular liquid-glass dome highlight */
+.notch-shell.expanded::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 46%;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    transparent 75%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
 .notch-shell.expanded.closing {
-  animation: notchPopOut 0.15s cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+  animation: notchPopOut 0.18s cubic-bezier(0.4, 0, 0.7, 1) forwards;
   pointer-events: none;
 }
 
 @keyframes notchPopIn {
   0% {
     opacity: 0;
-    transform: translateX(-50%) scale(0.76, 0.42) translateY(-10px);
+    transform: translateX(-50%) scale(0.86, 0.62) translateY(-8px);
   }
   100% {
     opacity: 1;
@@ -141,7 +169,7 @@ body.fullscreen-hidden {
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) scale(0.78, 0.44) translateY(-10px);
+    transform: translateX(-50%) scale(0.88, 0.64) translateY(-8px);
   }
 }
 
@@ -150,6 +178,8 @@ body.fullscreen-hidden {
 }
 
 .expanded-view {
+  position: relative;
+  z-index: 1;
   display: none;
   align-items: stretch;
   width: 100%;
@@ -303,11 +333,11 @@ body.fullscreen-hidden {
   100% { height: 10px; }
 }
 
-/* Reminder Alert Screen (centered cleanly inside the fixed 432x184 box with spring pop-in/out) */
+/* Reminder Alert Screen (liquid glass amber glow + silky fluid open/close) */
 .reminder-banner {
   flex: 1;
   min-height: 0;
-  background: radial-gradient(ellipse at top center, rgba(245, 158, 11, 0.16), transparent 72%);
+  background: radial-gradient(ellipse at top center, rgba(245, 158, 11, 0.22), transparent 72%);
   border: none;
   border-radius: 14px;
   padding: 12px 14px;
@@ -318,18 +348,18 @@ body.fullscreen-hidden {
   text-align: center;
   gap: 10px;
   transform-origin: top center;
-  animation: reminderPopIn 0.26s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+  animation: reminderPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .reminder-banner.closing {
-  animation: reminderPopOut 0.15s cubic-bezier(0.4, 0, 0.9, 0.6) forwards;
+  animation: reminderPopOut 0.17s cubic-bezier(0.4, 0, 0.7, 1) forwards;
   pointer-events: none;
 }
 
 @keyframes reminderPopIn {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(-8px);
+    transform: scale(0.92) translateY(-6px);
   }
   100% {
     opacity: 1;
@@ -344,7 +374,7 @@ body.fullscreen-hidden {
   }
   100% {
     opacity: 0;
-    transform: scale(0.88) translateY(-6px);
+    transform: scale(0.93) translateY(-6px);
   }
 }
 
@@ -646,17 +676,19 @@ body.fullscreen-hidden {
 .pomo-top-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-right: 52px;
+  justify-content: flex-start;
+  padding-right: 96px;
   margin-bottom: 8px;
 }
 
 .pomo-modes {
   display: flex;
   gap: 3px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   padding: 2px;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .mode-pill {
@@ -668,11 +700,35 @@ body.fullscreen-hidden {
   padding: 3px 9px;
   border-radius: 7px;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+
+.mode-pill:hover {
+  color: #fff;
+}
+
+.mode-pill:active {
+  transform: scale(0.95);
 }
 
 .mode-pill.active {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.19);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   color: #fff;
+}
+
+.mode-pill.config-pill {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0 7px 7px 0;
+  padding-left: 10px;
+  margin-left: 2px;
+}
+
+.mode-pill.config-pill.active {
+  border-radius: 7px;
+  border-left-color: transparent;
+  background: rgba(56, 189, 248, 0.24);
+  color: #e0f2fe;
 }
 
 .pomo-main {
@@ -1037,32 +1093,38 @@ input[type="range"] { width: 100%; accent-color: var(--accent-blue); height: 4px
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Buttons */
+/* Liquid Glass Buttons */
 .btn-primary {
-  background: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(235, 240, 248, 0.92));
   color: #09090b;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: 9px;
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
 }
 
-.btn-primary:hover { background: #e4e4e7; }
+.btn-primary:hover { background: #ffffff; }
+.btn-primary:active { transform: scale(0.95); }
 
 .btn-ghost {
-  background: var(--surface);
-  color: #e4e4e7;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
   padding: 6px 10px;
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: transform 0.12s, background 0.15s;
 }
 
-.btn-ghost:hover { background: var(--surface-hover); color: #fff; }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.btn-ghost:active { transform: scale(0.95); }
 
 .btn-danger {
   background: rgba(239, 68, 68, 0.18);

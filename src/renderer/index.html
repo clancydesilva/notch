@@ -124,8 +124,8 @@
               <button class="mode-pill active" data-mode="focus">Focus</button>
               <button class="mode-pill" data-mode="short">Short</button>
               <button class="mode-pill" data-mode="long">Long</button>
+              <button id="pomo-config-toggle" class="mode-pill config-pill">Config</button>
             </div>
-            <button id="pomo-config-toggle" class="btn-ghost xs">Config</button>
           </div>
 
           <div id="pomo-main-view" class="pomo-main">
@@ -271,6 +271,16 @@
                 </div>
               </div>
               <input id="set-buffer" type="range" min="0" max="30" step="1" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>Glass Opacity</span>
+                <div class="num-unit">
+                  <input id="set-opacity-num" type="number" min="30" max="100" step="1" /><span>%</span>
+                </div>
+              </div>
+              <input id="set-opacity" type="range" min="30" max="100" step="1" />
             </div>
 
             <div class="cfg-toggles">
